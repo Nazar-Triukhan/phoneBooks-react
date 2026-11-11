@@ -1,32 +1,18 @@
 import { useState, useEffect, createContext , useRef} from "react";
 import { nanoid } from "nanoid";
+import { useDispatch, useSelector } from "react-redux";
+import { addItem } from "./redux/contactSlice";
+
 
 export const ContactContext = createContext();
 
 export function ContactProvider({ children }) {
-  const [contacts, setContacts] = useState(() => {
-    const localItem = window.localStorage.getItem("users");
-    const jsonItem = JSON.parse(localItem);
+  const dispatch = useDispatch()
+  const contacts = useSelector((state) => state.contacts.contacts)
 
-    if (jsonItem !== null) {
-      return jsonItem;
-    }
-
-    return [];
-  });
-
-    const inputId = useRef(null)
-
+  const inputId = useRef(null)
 
   const [filter, setFilter] = useState("");
-
-  useEffect(() => {
-    window.localStorage.setItem("users", JSON.stringify(contacts));
-  }, [contacts]);
-
-  const deleteItem = (id) => {
-    setContacts((prev) => prev.filter((item) => item.id !== id));
-  };
 
   const hendelSend = (e) => {
     e.preventDefault();
@@ -47,7 +33,7 @@ export function ContactProvider({ children }) {
       id: nanoid(),
     };
 
-    setContacts((prev) => [...prev, item]);
+    dispatch(addItem(item))
 
 
     
@@ -67,7 +53,7 @@ export function ContactProvider({ children }) {
 
   return (
     <ContactContext.Provider
-      value={{ contacts, deleteItem, hendelSend, hedlelInput, itemFilter, inputId }}
+      value={{ contacts, hendelSend, hedlelInput, itemFilter, inputId }}
     >
       {children}
     </ContactContext.Provider>
