@@ -1,7 +1,6 @@
 import { useState, useEffect, createContext , useRef} from "react";
-import { nanoid } from "nanoid";
 import { useDispatch, useSelector } from "react-redux";
-import { addItem } from "./redux/contactSlice";
+import { addContact } from "./redux/contactSlice";
 
 
 export const ContactContext = createContext();
@@ -9,7 +8,7 @@ export const ContactContext = createContext();
 export function ContactProvider({ children }) {
   const dispatch = useDispatch()
   const contacts = useSelector((state) => state.contacts.contacts)
-
+  console.log("Контакти з Redux:", contacts);
   const inputId = useRef(null)
 
   const [filter, setFilter] = useState("");
@@ -29,11 +28,10 @@ export function ContactProvider({ children }) {
 
     const item = {
       name: e.currentTarget.elements.name.value,
-      number: e.currentTarget.elements.number.value,
-      id: nanoid(),
+      number: e.currentTarget.elements.number.value,  
     };
 
-    dispatch(addItem(item))
+    dispatch(addContact(item))
 
 
     
@@ -51,9 +49,11 @@ export function ContactProvider({ children }) {
     item.name.toLocaleLowerCase().includes(filter.toLocaleLowerCase()),
   );
 
+  
+
   return (
     <ContactContext.Provider
-      value={{ contacts, hendelSend, hedlelInput, itemFilter, inputId }}
+      value={{ contacts, hendelSend, hedlelInput, inputId }}
     >
       {children}
     </ContactContext.Provider>
