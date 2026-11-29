@@ -1,5 +1,6 @@
 import { createSlice , createAsyncThunk} from "@reduxjs/toolkit";
 import { API_URL } from "./contactApi";
+import { act } from "react";
 
 const initialState = {
     contacts: [], 
@@ -30,6 +31,28 @@ export const addContact = createAsyncThunk('contacts/addContact', async (newCont
 
     if(!responts.ok) {
         throw new Error('Не добаилися нові контакти')
+    }
+
+    const data = await responts.json()
+
+    return data
+})
+
+export const editContact = createAsyncThunk("contact/editContact", async (update) => {
+    const responts = await fetch(`${API_URL}/${update.id}`, {
+        method: 'PUT', 
+        headers: {
+             "Content-Type": "application/json",
+        }, 
+        body: JSON.stringify({
+            name: update.name, 
+            number: update.number, 
+        })
+    })
+
+    if(!responts.ok) {
+        throw new Error('Не вдалось редагувати')
+        
     }
 
     const data = await responts.json()
@@ -81,6 +104,22 @@ const contactsSlice = createSlice({
             state.isLoading = false
             state.error = action.error.message
         } )
+
+        .addCase(editContact.pending, (state) => {
+            state.isLoading = true
+            state.error = false
+        })
+        .addCase(editContact.fulfilled, (state, action) => {
+            state.isLoading = false
+            const index = state.contacts.findIndex(item => item.id === action.payload.id)
+            if(index !== -1) {
+                state.contacts[index] = action.payload
+            }
+        })
+        .addCase(editContact.rejected, (state, action) => {
+            state.isLoading = false
+            state.error = action.error.message
+        })
 
         .addCase(deleteContact.pending, (state) => {
             state.isLoading = true

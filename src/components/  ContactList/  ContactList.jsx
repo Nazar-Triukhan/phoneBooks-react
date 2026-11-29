@@ -6,7 +6,13 @@ import { deleteContact } from '../../redux/contactSlice';
 
 function ContactList ( ){
 
-  const {contacts } = useContext(ContactContext)
+  const {contacts, setEditContact } = useContext(ContactContext)
+
+  function hendelUpdate (id) {
+    
+    const contactItemIndex = contacts.find(item => item.id === id)
+    setEditContact(contactItemIndex)
+  } 
 
   const dispatch = useDispatch()
 
@@ -17,6 +23,7 @@ function ContactList ( ){
               <li className={style.item} key={id}>
                 <p>{name}: {number}</p>
                 <button type="button" onClick={() => dispatch(deleteContact(id))}>delete</button>
+                <button type="button" onClick={() => hendelUpdate(id)}>update</button>
               </li>
             );
           })}

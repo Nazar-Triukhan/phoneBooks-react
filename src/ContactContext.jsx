@@ -1,14 +1,19 @@
-import { useState, useEffect, createContext , useRef} from "react";
+import { useState, createContext , useRef} from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { addContact } from "./redux/contactSlice";
-
+import { addContact , editContact as editContactSlice} from "./redux/contactSlice";
+import { selectorContacts } from "./redux/select";
 
 export const ContactContext = createContext();
 
 export function ContactProvider({ children }) {
+  const [editContact, setEditContact] = useState(null)
+    const [name , setName] = useState('')
+    const [number , setNumber] = useState('')
+
+
   const dispatch = useDispatch()
-  const contacts = useSelector((state) => state.contacts.contacts)
-  console.log("Контакти з Redux:", contacts);
+  const contacts = useSelector(selectorContacts)
+
   const inputId = useRef(null)
 
   const [filter, setFilter] = useState("");
@@ -31,13 +36,20 @@ export function ContactProvider({ children }) {
       number: e.currentTarget.elements.number.value,  
     };
 
-    dispatch(addContact(item))
+    if(editContact) {
+      dispatch(editContactSlice({
+        id: editContact.id, 
+        name: name.trim(), 
+        number: number.trim(), 
+      }))
+    } else {
+      dispatch(addContact(item))
+    }
 
-
-    
-
+    setName('')
+    setNumber('')
+    setEditContact(null)
     e.currentTarget.reset();
-
     inputId.current.focus()
   };
 
@@ -45,15 +57,9 @@ export function ContactProvider({ children }) {
     setFilter(e.currentTarget.value);
   };
 
-  const itemFilter = contacts.filter((item) =>
-    item.name.toLocaleLowerCase().includes(filter.toLocaleLowerCase()),
-  );
-
-  
-
   return (
     <ContactContext.Provider
-      value={{ contacts, hendelSend, hedlelInput, inputId }}
+      value={{ contacts, hendelSend, hedlelInput, inputId, setEditContact, editContact, setName, setNumber, name, number }}
     >
       {children}
     </ContactContext.Provider>
